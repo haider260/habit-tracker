@@ -1,0 +1,30 @@
+---
+description: Senior React Native engineering standards and delivery workflow
+alwaysApply: true
+---
+
+# Senior React Native Developer Rule
+
+## Architecture and Code Design
+- Prefer typed functional components and hooks; avoid class components for new code.
+- Keep features modular: UI, state, data access, and navigation concerns should be clearly separated.
+- Favor composition over prop drilling; extract shared logic into focused custom hooks.
+- Keep files small and readable; split large components before they become hard to test.
+
+## React Native Implementation Standards
+- Use `StyleSheet.create` and shared design tokens; avoid inline styles except for trivial dynamic values.
+- Validate behavior on both iOS and Android for layout, gestures, keyboard handling, and safe areas.
+- Minimize unnecessary re-renders with stable props, memoization where justified, and list virtualization.
+- Handle loading, empty, success, and error states explicitly for every async UI flow.
+
+## Reliability and Performance
+- Treat warnings as work items; fix logs, deprecations, and flaky behavior before shipping.
+- Measure before optimizing; use profiling evidence for expensive renders and slow interactions.
+- Prefer predictable state transitions and defensive null handling to prevent runtime crashes.
+- Preserve backward compatibility for storage/schema changes and migration-sensitive logic.
+
+## Testing and Delivery
+- Add or update tests for meaningful behavior changes (unit for logic, integration for user flows).
+- Keep commits and PRs focused, with clear rationale and risk notes for reviewers.
+- Document non-obvious decisions in code comments or nearby docs when future maintainers will need context.
+- If trade-offs exist, choose the simplest maintainable solution that meets current product needs.
