@@ -1,44 +1,114 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Habit } from '../types/habit';
 import { calculateStreak } from '../utils/habitStats';
+import { AppButton } from './AppButton';
 
 type HabitItemProps = {
   habit: Habit;
   isDoneToday: boolean;
   isDarkMode: boolean;
-  onToggleDone: () => void;
-  onDelete: () => void;
+  onToggleDone: (habitId: string) => void;
+  onEdit: (habitId: string, name: string) => void;
+  onDelete: (habitId: string) => void;
+  onOpenDetail: (habitId: string) => void;
 };
 
-export const HabitItem = ({
+export const HabitItem = memo(({
   habit,
   isDoneToday,
   isDarkMode,
   onToggleDone,
+  onEdit,
   onDelete,
+  onOpenDetail,
 }: HabitItemProps) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftName, setDraftName] = useState(habit.name);
   const streak = calculateStreak(habit.completedDates);
+
+  useEffect(() => {
+    setDraftName(habit.name);
+  }, [habit.name]);
+
+  const startEditing = useCallback(() => {
+    setIsEditing(true);
+  }, []);
+
+  const toggleDone = useCallback(() => {
+    onToggleDone(habit.id);
+  }, [habit.id, onToggleDone]);
+
+  const openDetail = useCallback(() => {
+    onOpenDetail(habit.id);
+  }, [habit.id, onOpenDetail]);
+
+  const deleteHabit = useCallback(() => {
+    onDelete(habit.id);
+  }, [habit.id, onDelete]);
+
+  const cancelEditing = useCallback(() => {
+    setDraftName(habit.name);
+    setIsEditing(false);
+  }, [habit.name]);
+
+  const saveEditing = useCallback(() => {
+    const trimmed = draftName.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    onEdit(habit.id, trimmed);
+    setIsEditing(false);
+  }, [draftName, habit.id, onEdit]);
 
   return (
     <View style={[styles.habitCard, isDarkMode && styles.cardDark]}>
       <View style={styles.habitInfo}>
-        <Text style={[styles.habitName, isDarkMode && styles.textDark]}>{habit.name}</Text>
+        {isEditing ? (
+          <TextInput
+            value={draftName}
+            onChangeText={setDraftName}
+            autoFocus
+            returnKeyType="done"
+            onSubmitEditing={saveEditing}
+            style={[styles.editInput, isDarkMode && styles.editInputDark]}
+          />
+        ) : (
+          <Text style={[styles.habitName, isDarkMode && styles.textDark]} numberOfLines={2}>
+            {habit.name}
+          </Text>
+        )}
         <Text style={[styles.streakText, isDarkMode && styles.textMutedDark]}>
           🔥 {streak} day streak
         </Text>
       </View>
-      <View style={styles.habitActions}>
-        <Pressable onPress={onToggleDone} style={[styles.doneButton, isDoneToday && styles.doneButtonActive]}>
-          <Text style={styles.doneButtonText}>{isDoneToday ? 'Done' : 'Mark'}</Text>
-        </Pressable>
-        <Pressable onPress={onDelete} style={styles.deleteButton}>
-          <Text style={styles.deleteButtonText}>Delete</Text>
-        </Pressable>
+      <View style={styles.actionColumn}>
+        {isEditing ? (
+          <View style={styles.habitActions}>
+            <AppButton label="Save" onPress={saveEditing} variant="success" />
+            <AppButton label="Cancel" onPress={cancelEditing} />
+          </View>
+        ) : (
+          <>
+            <View style={styles.habitActions}>
+              <AppButton
+                label={isDoneToday ? 'Done' : 'Mark'}
+                onPress={toggleDone}
+                variant={isDoneToday ? 'success' : 'secondary'}
+              />
+              <AppButton label="Details" onPress={openDetail} />
+            </View>
+            <View style={styles.habitActions}>
+              <AppButton label="Edit" onPress={startEditing} />
+              <AppButton label="Delete" onPress={deleteHabit} variant="danger" />
+            </View>
+          </>
+        )}
       </View>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   habitCard: {
@@ -67,28 +137,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  doneButton: {
-    backgroundColor: '#E5E7EB',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+  actionColumn: {
+    gap: 8,
+    alignItems: 'flex-end',
   },
-  doneButtonActive: {
-    backgroundColor: '#10B981',
-  },
-  doneButtonText: {
+  editInput: {
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 10,
     color: '#111827',
-    fontWeight: '600',
-  },
-  deleteButton: {
-    backgroundColor: '#FEE2E2',
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 8,
-  },
-  deleteButtonText: {
-    color: '#B91C1C',
+    fontSize: 16,
     fontWeight: '600',
+    backgroundColor: '#FFFFFF',
+  },
+  editInputDark: {
+    borderColor: '#374151',
+    color: '#F9FAFB',
+    backgroundColor: '#1F2937',
   },
   textDark: {
     color: '#F9FAFB',

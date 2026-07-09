@@ -31,8 +31,16 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 test('renders correctly', async () => {
+  jest.useFakeTimers();
+
   await ReactTestRenderer.act(async () => {
     ReactTestRenderer.create(<App />);
     await Promise.resolve();
   });
+
+  ReactTestRenderer.act(() => {
+    jest.runOnlyPendingTimers();
+  });
+
+  jest.useRealTimers();
 });

@@ -63,6 +63,17 @@ export const useHabits = () => {
     setHabits(prev => prev.filter(habit => habit.id !== habitId));
   }, []);
 
+  const updateHabitName = useCallback((habitId: string, nextName: string) => {
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    setHabits(prev =>
+      prev.map(habit => (habit.id === habitId ? { ...habit, name: trimmed } : habit)),
+    );
+  }, []);
+
   const toggleTodayDone = useCallback(
     (habitId: string) => {
       setHabits(prev =>
@@ -91,6 +102,7 @@ export const useHabits = () => {
     setNewHabitName,
     addHabit,
     deleteHabit,
+    updateHabitName,
     toggleTodayDone,
   };
 };

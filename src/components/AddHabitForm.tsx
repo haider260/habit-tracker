@@ -1,5 +1,6 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { memo } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { AppButton } from './AppButton';
 
 type AddHabitFormProps = {
   value: string;
@@ -8,7 +9,7 @@ type AddHabitFormProps = {
   isDarkMode: boolean;
 };
 
-export const AddHabitForm = ({ value, onChangeText, onAdd, isDarkMode }: AddHabitFormProps) => (
+export const AddHabitForm = memo(({ value, onChangeText, onAdd, isDarkMode }: AddHabitFormProps) => (
   <View style={[styles.addRow, isDarkMode && styles.cardDark]}>
     <TextInput
       value={value}
@@ -19,11 +20,9 @@ export const AddHabitForm = ({ value, onChangeText, onAdd, isDarkMode }: AddHabi
       returnKeyType="done"
       onSubmitEditing={onAdd}
     />
-    <Pressable style={styles.primaryButton} onPress={onAdd}>
-      <Text style={styles.primaryButtonText}>Add</Text>
-    </Pressable>
+    <AppButton label="Add" onPress={onAdd} variant="primary" />
   </View>
-);
+));
 
 const styles = StyleSheet.create({
   addRow: {
@@ -50,16 +49,6 @@ const styles = StyleSheet.create({
     color: '#F9FAFB',
     borderColor: '#374151',
     backgroundColor: '#111827',
-  },
-  primaryButton: {
-    backgroundColor: '#2563EB',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
   },
   cardDark: {
     backgroundColor: '#111827',
